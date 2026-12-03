@@ -1,0 +1,135 @@
+def display_my_menu(menu):
+    # Display the categories assigned to my section
+    for item_id, item in menu.items():
+        if item["category"] in ["Drinks", "Desserts", "Specials"]:
+            print(item_id, item["name"], item["price"])
+
+
+# This dictionary stores all menu items for the restaurant.
+# Each item has a unique ID used to identify it in the menu and cart.
+
+menu =({
+    1890: {                     # Here is our Drinks section. It display all the drinks.
+    "name": "Coca Cola",
+    "category": "Drinks",
+    "price": 4.99,
+    "in_stock": False
+    },
+    
+    1891:{
+    "name": "Fanta",
+    "category": "Drinks",
+    "price": 5.99,
+    "in_stock": True
+        
+    },
+    1892:{
+    "name": "Lemonade",
+    "category": "Drinks",
+    "price": 3.99,
+    "in_stock": True
+        
+    },
+    1893:{
+    "name": "Ayran(Yogurt Drink)",
+    "category": "Drinks",
+    "price": 7.50,
+    "in_stock": False
+        
+    },
+    
+    1894: {
+    "name": "Soda",
+    "category": "Drinks",
+    "price": 3.99,
+    "in_stock": True
+    },
+    
+    1895: {
+    "name": "Cocktail",
+    "category": "Drinks",
+    "price": 10.00,
+    "in_stock": True
+    },
+    
+    1990: {                     #Here is our Specials section that displays every food. 
+    "name": "Baba Ganoush",
+    "category": "Specials",
+    "price": 10.00,
+    "in_stock": True
+        
+    },
+    
+    1991: {
+    "name": "Shawarma",
+    "category": "Specials",
+    "price": 10.00,
+    "in_stock": False
+        
+    },
+    
+    1992: {
+    "name": "Kebab",
+    "category": "Specials",
+    "price": 10.00,
+    "in_stock": True    
+    },
+    
+    1993: {
+    "name": "Falafel",
+    "category": "Specials",
+    "price": 10.00,
+    "in_stock": True     
+    },
+    
+    1994: {
+    "name": "Hummus",
+    "category": "Specials",
+    "price": 10.00,
+    "in_stock": True     
+    },
+    
+    1995: {
+    "name": "Lamb Shish Kebab",
+    "category": "Specials",
+    "price": 10.00,
+    "in_stock": True   
+    },
+    
+    2020:{                              # We display our desserts in here. 
+    "name": "Cheese Kunefe (Standart)",
+    "category": "Desserts",
+    "price": 25.00,
+    "in_stock": True      
+    },
+    
+    2021:{
+    "name": "Rice Pudding (Sutlac)",
+    "category": "Desserts",
+    "price": 8.00,
+    "in_stock": True      
+    },
+    
+    2022:{
+    "name": "Kazandibi",
+    "category": "Desserts",
+    "price": 7.95,
+    "in_stock": True      
+    },
+    
+    2023:{
+    "name": "Burma Kadayif (1P)",
+    "category": "Desserts",
+    "price": 6.95,
+    "in_stock": True      
+    },
+    
+    2024:{
+    "name": "Pistachio Baklava (1P)",
+    "category": "Desserts",
+    "price": 3.00,
+    "in_stock": True      
+    }
+})
+
+print(menu)
