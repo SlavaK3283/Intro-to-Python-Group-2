@@ -1,0 +1,128 @@
+# =====================================================================
+# RESTAURANT MENU DATA & DISPLAY - GS start
+# =====================================================================
+
+menu = {
+    #APPETIZERS
+    "A1": {
+        "name": "Mozzarella Sticks",
+        "category": "Appetizers",
+        "price": 8.99,
+        "in_stock": True
+    },
+    "A2": {
+        "name": "Loaded Nachos",
+        "category": "Appetizers",
+        "price": 11.49,
+        "in_stock": True
+    },
+    "A3": {
+        "name": "Spinach Artichoke Dip",
+        "category": "Appetizers",
+        "price": 9.99,
+        "in_stock": True
+    },
+    "A4": {
+        "name": "Crispy Calamari",
+        "category": "Appetizers",
+        "price": 12.99,
+        "in_stock": False  # Out-of-stock test item
+    },
+
+    #ENTREES
+    "E1": {
+        "name": "Classic Cheeseburger",
+        "category": "Entree",
+        "price": 14.99,
+        "in_stock": True
+    },
+    "E2": {
+        "name": "Grilled Salmon",
+        "category": "Entree",
+        "price": 19.99,
+        "in_stock": True
+    },
+    "E3": {
+        "name": "Chicken Alfredo Pasta",
+        "category": "Entree",
+        "price": 16.49,
+        "in_stock": True
+    },
+    "E4": {
+        "name": "Ribeye Steak",
+        "category": "Entree",
+        "price": 24.99,
+        "in_stock": True
+    },
+    # category: Entrees --> category: Entree | Matches Slava's code
+    #SIDES
+    "S1": {
+        "name": "Seasoned French Fries",
+        "category": "Sides",
+        "price": 4.49,
+        "in_stock": True
+    },
+    "S2": {
+        "name": "Garlic Mashed Potatoes",
+        "category": "Sides",
+        "price": 4.99,
+        "in_stock": True
+    },
+    "S3": {
+        "name": "Side Caesar Salad",
+        "category": "Sides",
+        "price": 5.49,
+        "in_stock": True
+    },
+    "S4": {
+        "name": "Steamed Broccoli",
+        "category": "Sides",
+        "price": 3.99,
+        "in_stock": True
+    }
+    
+    # --- ADD FUTURE CATEGORIES BELOW  (Drinks, Desserts, Specials) ---
+}
+
+
+def add_menu_item(menu, item_id, name, category, price, in_stock=True):
+    #Helper function to dynamically add new items or categories to the menu.
+    item_id = item_id.strip().upper()
+    menu[item_id] = {
+        "name": name,
+        "category": category.strip().title(),
+        "price": float(price),
+        "in_stock": bool(in_stock)
+    }
+
+
+def display_menu(menu, category_filter=None):
+    """
+    Displays the restaurant menu grouped by category.
+    Automatically detects any new categories added to 'menu'.
+    Optionally filters by a single category if 'category_filter' is passed.
+    """
+    print("\n" + "=" * 50)
+    print("                 RESTAURANT MENU")
+    print("=" * 50)
+
+    #Dynamically gather unique categories in the order they appear in 'menu'
+    categories = []
+    for details in menu.values():
+        cat = details["category"]
+        if cat not in categories:
+            categories.append(cat)
+
+    #Filter to a specific category if requested (e.g., display_menu(menu, "Drinks"))
+    if category_filter:
+        categories = [c for c in categories if c.lower() == category_filter.strip().lower()]
+
+    for category in categories:
+        print(f"\n--- {category.upper()} ---")
+        for item_id, details in menu.items():
+            if details["category"] == category:
+                status = "" if details["in_stock"] else " [OUT OF STOCK]"
+                print(f"  [{item_id}] {details['name']:<24} ${details['price']:>6.2f}{status}")
+
+    print("\n" + "=" * 50 + "\n")
+#   GS end
