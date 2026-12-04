@@ -1,0 +1,467 @@
+# =====================================================================
+# RESTAURANT MENU DATA & DISPLAY - GS start
+# =====================================================================
+
+menu = {
+    #APPETIZERS
+    "A1": {
+        "name": "Mozzarella Sticks",
+        "category": "Appetizers",
+        "price": 8.99,
+        "in_stock": True
+    },
+    "A2": {
+        "name": "Loaded Nachos",
+        "category": "Appetizers",
+        "price": 11.49,
+        "in_stock": True
+    },
+    "A3": {
+        "name": "Spinach Artichoke Dip",
+        "category": "Appetizers",
+        "price": 9.99,
+        "in_stock": True
+    },
+    "A4": {
+        "name": "Crispy Calamari",
+        "category": "Appetizers",
+        "price": 12.99,
+        "in_stock": False  # Out-of-stock test item
+    },
+
+    #ENTREES
+    "E1": {
+        "name": "Classic Cheeseburger",
+        "category": "Entree",
+        "price": 14.99,
+        "in_stock": True
+    },
+    "E2": {
+        "name": "Grilled Salmon",
+        "category": "Entree",
+        "price": 19.99,
+        "in_stock": True
+    },
+    "E3": {
+        "name": "Chicken Alfredo Pasta",
+        "category": "Entree",
+        "price": 16.49,
+        "in_stock": True
+    },
+    "E4": {
+        "name": "Ribeye Steak",
+        "category": "Entree",
+        "price": 24.99,
+        "in_stock": True
+    },
+    # category: Entrees --> category: Entree | Matches Slava's code
+    #SIDES
+    "S1": {
+        "name": "Seasoned French Fries",
+        "category": "Sides",
+        "price": 4.49,
+        "in_stock": True
+    },
+    "S2": {
+        "name": "Garlic Mashed Potatoes",
+        "category": "Sides",
+        "price": 4.99,
+        "in_stock": True
+    },
+    "S3": {
+        "name": "Side Caesar Salad",
+        "category": "Sides",
+        "price": 5.49,
+        "in_stock": True
+    },
+    "S4": {
+        "name": "Steamed Broccoli",
+        "category": "Sides",
+        "price": 3.99,
+        "in_stock": True
+    },
+
+    # --- DRINKS, SPECIALS & DESSERTS ---
+    "D1": {                     # Here is our Drinks section. It display all the drinks.
+        "name": "Coca Cola",
+        "category": "Drinks",
+        "price": 4.99,
+        "in_stock": False
+    },
+    "D2": {
+        "name": "Fanta",
+        "category": "Drinks",
+        "price": 5.99,
+        "in_stock": True
+    },
+    "D3": {
+        "name": "Lemonade",
+        "category": "Drinks",
+        "price": 3.99,
+        "in_stock": True
+    },
+    "D4": {
+        "name": "Ayran(Yogurt Drink)",
+        "category": "Drinks",
+        "price": 7.50,
+        "in_stock": False
+    },
+    "D5": {
+        "name": "Soda",
+        "category": "Drinks",
+        "price": 3.99,
+        "in_stock": True
+    },
+    "D6": {
+        "name": "Cocktail",
+        "category": "Drinks",
+        "price": 10.00,
+        "in_stock": True
+    },
+    "SP1": {                    #Here is our Specials section that displays every food.
+        "name": "Baba Ganoush",
+        "category": "Specials",
+        "price": 10.00,
+        "in_stock": True
+    },
+    "SP2": {
+        "name": "Shawarma",
+        "category": "Specials",
+        "price": 10.00,
+        "in_stock": False
+    },
+    "SP3": {
+        "name": "Kebab",
+        "category": "Specials",
+        "price": 10.00,
+        "in_stock": True
+    },
+    "SP4": {
+        "name": "Falafel",
+        "category": "Specials",
+        "price": 10.00,
+        "in_stock": True
+    },
+    "SP5": {
+        "name": "Hummus",
+        "category": "Specials",
+        "price": 10.00,
+        "in_stock": True
+    },
+    "SP6": {
+        "name": "Lamb Shish Kebab",
+        "category": "Specials",
+        "price": 10.00,
+        "in_stock": True
+    },
+    "DS1": {                    # We display our desserts in here.
+        "name": "Cheese Kunefe (Standart)",
+        "category": "Desserts",
+        "price": 25.00,
+        "in_stock": True
+    },
+    "DS2": {
+        "name": "Rice Pudding (Sutlac)",
+        "category": "Desserts",
+        "price": 8.00,
+        "in_stock": True
+    },
+    "DS3": {
+        "name": "Kazandibi",
+        "category": "Desserts",
+        "price": 7.95,
+        "in_stock": True
+    },
+    "DS4": {
+        "name": "Burma Kadayif (1P)",
+        "category": "Desserts",
+        "price": 6.95,
+        "in_stock": True
+    },
+    "DS5": {
+        "name": "Pistachio Baklava (1P)",
+        "category": "Desserts",
+        "price": 3.00,
+        "in_stock": True
+    }
+}
+
+
+def add_menu_item(menu, item_id, name, category, price, in_stock=True):
+    #Helper function to dynamically add new items or categories to the menu.
+    item_id = item_id.strip().upper()
+    menu[item_id] = {
+        "name": name,
+        "category": category.strip().title(),
+        "price": float(price),
+        "in_stock": bool(in_stock)
+    }
+
+
+def display_menu(menu, category_filter=None):
+    """
+    Displays the restaurant menu grouped by category.
+    Automatically detects any new categories added to 'menu'.
+    Optionally filters by a single category if 'category_filter' is passed.
+    """
+    print("\n" + "=" * 50)
+    print("                 RESTAURANT MENU")
+    print("=" * 50)
+
+    #Dynamically gather unique categories in the order they appear in 'menu'
+    categories = []
+    for details in menu.values():
+        cat = details["category"]
+        if cat not in categories:
+            categories.append(cat)
+
+    #Filter to a specific category if requested (e.g., display_menu(menu, "Drinks"))
+    if category_filter:
+        categories = [c for c in categories if c.lower() == category_filter.strip().lower()]
+
+    for category in categories:
+        print(f"\n--- {category.upper()} ---")
+        for item_id, details in menu.items():
+            if details["category"] == category:
+                status = "" if details["in_stock"] else " [OUT OF STOCK]"
+                print(f"  [{item_id}] {details['name']:<24} ${details['price']:>6.2f}{status}")
+
+    print("\n" + "=" * 50 + "\n")
+#   GS end
+
+
+# =====================================================================
+# 1. CART MANAGEMENT FUNCTIONS
+# =====================================================================
+def add_to_cart(menu, cart, item_id, qty=1):
+    """
+    Validates that item_id exists in menu and is in_stock.
+    Updates the cart dictionary using .get().
+    """
+    item_id = str(item_id).strip().upper()
+
+    if item_id not in menu:
+        print(f"Error: Item ID '{item_id}' does not exist.")
+        return False
+
+    if not menu[item_id]["in_stock"]:
+        print(f"Sorry, '{menu[item_id]['name']}' is out of stock.")
+        return False
+
+    if qty <= 0:
+        print("Quantity must be at least 1.")
+        return False
+
+    cart[item_id] = cart.get(item_id, 0) + qty
+    print(f"Added {qty}x {menu[item_id]['name']} to your cart.")
+    return True
+
+
+def update_cart_quantity(menu, cart, item_id, new_qty):
+    """
+    Updates an item's quantity in the cart using an if-check.
+    Uses 'del' to remove the item if new_qty <= 0 or if it went out of stock.
+    """
+    item_id = str(item_id).strip().upper()
+
+    if item_id not in cart:
+        print(f"Item ID '{item_id}' is not in your cart.")
+        return False
+
+    if item_id not in menu or not menu[item_id]["in_stock"]:
+        removed_name = menu[item_id]["name"] if item_id in menu else item_id
+        print(f"'{removed_name}' is now out of stock and was removed.")
+        del cart[item_id]
+        return False
+
+    if new_qty <= 0:
+        removed_name = menu[item_id]["name"]
+        del cart[item_id]
+        print(f"Removed '{removed_name}' from your cart.")
+    else:
+        cart[item_id] = new_qty
+        print(f"Updated '{menu[item_id]['name']}' quantity to {new_qty}.")
+
+    return True
+
+
+def subtract_from_cart(menu, cart, item_id, qty_to_subtract=1):
+    """
+    Subtracts a quantity from an item in the cart, removing the item
+    completely via 'del' if the remaining quantity reaches 0 or below.
+    """
+    item_id = str(item_id).strip().upper()
+
+    if item_id not in cart:
+        print(f"Item ID '{item_id}' is not in your cart.")
+        return False
+
+    if qty_to_subtract <= 0:
+        print("Quantity to subtract must be at least 1.")
+        return False
+
+    remaining = cart[item_id] - qty_to_subtract
+    if remaining <= 0:
+        removed_name = menu[item_id]["name"]
+        del cart[item_id]
+        print(f"Removed '{removed_name}' from your cart.")
+    else:
+        cart[item_id] = remaining
+        print(f"Subtracted {qty_to_subtract}x {menu[item_id]['name']}. Remaining: {remaining}")
+
+    return True
+
+
+def calculate_subtotal(menu, cart):
+    """
+    Iterates over cart.items() to get item_id and qty,
+    cross-referencing menu[item_id]['price'].
+    """
+    subtotal = 0.0
+    for item_id, qty in cart.items():
+        price = menu[item_id]["price"]
+        subtotal += price * qty
+    return subtotal
+
+
+def display_cart_and_subtotal(menu, cart, tax_rate=0.08):
+    """Outputs the itemized cart, subtotal, tax, and final total."""
+    print("\n" + "=" * 54)
+    print("                  YOUR CART & RECEIPT")
+    print("=" * 54)
+
+    if not cart:
+        print("Your cart is empty.")
+        print("=" * 54 + "\n")
+        return 0.0
+
+    for item_id, qty in cart.items():
+        name = menu[item_id]["name"]
+        price = menu[item_id]["price"]
+        line_cost = price * qty
+        print(f"  {qty}x {name:<25} (${price:.2f} ea)  ${line_cost:>6.2f}")
+
+    subtotal = calculate_subtotal(menu, cart)
+    tax = subtotal * tax_rate
+    total = subtotal + tax
+
+    print("-" * 54)
+    print(f"  {'Subtotal:':<41} ${subtotal:>6.2f}")
+    print(f"  {'Tax (8%):':<41} ${tax:>6.2f}")
+    print(f"  {'Total:':<41} ${total:>6.2f}")
+    print("=" * 54 + "\n")
+    return total
+
+
+# =====================================================================
+# 2. CREATIVE FEATURE: POPULAR MEAL ADDITION PROMPT
+# =====================================================================
+def offer_popular_addition(menu, cart):
+    """
+    Runs right before outputting the final cart/subtotal.
+    Checks the categories currently in the cart and suggests a popular
+    in-stock addition.
+    """
+    if not cart:
+        return
+
+    categories_in_cart = {menu[item_id]["category"] for item_id in cart}
+
+    if ("Entree" in categories_in_cart or "Specials" in categories_in_cart) and "Drinks" not in categories_in_cart:
+        target_category = "Drinks"
+        message = "Would you like to add a popular drink to go with your meal?"
+    elif "Entree" in categories_in_cart and "Sides" not in categories_in_cart:
+        target_category = "Sides"
+        message = "Would you like to add a popular side to complete your meal?"
+    elif "Desserts" not in categories_in_cart:
+        target_category = "Desserts"
+        message = "Would you like to add a popular dessert before checking out?"
+    else:
+        return
+
+    suggestions = {
+        item_id: info
+        for item_id, info in menu.items()
+        if info["category"] == target_category and info["in_stock"]
+    }
+
+    if not suggestions:
+        return
+
+    print("\n" + "-" * 54)
+    print(f"POPULAR ADDITION: {message}")
+    print("-" * 54)
+    for item_id, info in suggestions.items():
+        print(f"  [{item_id}] {info['name']:<25} - ${info['price']:.2f}")
+
+    choice = input("\nEnter Item ID to add (or press Enter to skip): ").strip().upper()
+    if choice in suggestions:
+        add_to_cart(menu, cart, choice, qty=1)
+    else:
+        print("Skipping addition...")
+
+
+def display_my_menu(menu):
+    # Display the categories assigned to my section
+    for item_id, item in menu.items():
+        if item["category"] in ["Drinks", "Desserts", "Specials"]:
+            print(item_id, item["name"], item["price"])
+
+
+def prompt_int(prompt_text):
+    """Safely read an integer from user input."""
+    while True:
+        raw = input(prompt_text).strip()
+        try:
+            return int(raw)
+        except ValueError:
+            print("Please enter a valid whole number.")
+
+
+def main():
+    cart = {}
+
+    while True:
+        print("\n=== RESTAURANT ORDERING SYSTEM ===")
+        print("1. View Full Menu")
+        print("2. View Menu by Category")
+        print("3. View Drinks, Specials & Desserts")
+        print("4. Add Item to Cart")
+        print("5. Update Item Quantity in Cart")
+        print("6. Subtract Item Quantity from Cart")
+        print("7. Checkout (Popular Addition + Receipt)")
+        print("8. Exit")
+
+        choice = input("Choose an option (1-8): ").strip()
+
+        if choice == "1":
+            display_menu(menu)
+        elif choice == "2":
+            cat = input("Enter category name (e.g., Appetizers, Entree, Sides, Drinks, Specials, Desserts): ").strip()
+            display_menu(menu, category_filter=cat)
+        elif choice == "3":
+            display_my_menu(menu)
+        elif choice == "4":
+            item_id = input("Enter Item ID to add: ").strip()
+            qty = prompt_int("Enter quantity: ")
+            add_to_cart(menu, cart, item_id, qty)
+        elif choice == "5":
+            item_id = input("Enter Item ID to update: ").strip()
+            new_qty = prompt_int("Enter new quantity (0 to remove): ")
+            update_cart_quantity(menu, cart, item_id, new_qty)
+        elif choice == "6":
+            item_id = input("Enter Item ID to subtract from: ").strip()
+            qty_sub = prompt_int("Enter quantity to subtract: ")
+            subtract_from_cart(menu, cart, item_id, qty_sub)
+        elif choice == "7":
+            offer_popular_addition(menu, cart)
+            display_cart_and_subtotal(menu, cart)
+        elif choice == "8":
+            print("Thank you for visiting! Goodbye.")
+            break
+        else:
+            print("Invalid choice. Please select an option from 1 to 8.")
+
+
+if __name__ == "__main__":
+    main()
