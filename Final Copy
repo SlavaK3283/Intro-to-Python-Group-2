@@ -278,214 +278,7 @@ def display_menu(menu, category_filter=None, show_abbreviations=False):
 
 
 # =====================================================================
-# 1. CART MANAGEMENT FUNCTIONS
-# =====================================================================
-def add_to_cart(menu, cart, item_id, qty=1):
-    """
-    Validates that item_id exists in menu and is in_stock.
-    Updates the cart dictionary using .get().
-    """
-    item_id = str(item_id).strip().upper()
-
-    if item_id not in menu:
-        print(f"Error: Item ID '{item_id}' does not exist.")
-        return False
-
-    if not menu[item_id]["in_stock"]:
-        print(f"Sorry, '{menu[item_id]['name']}' [{item_id}] is out of stock.")
-        return False
-
-    if qty <= 0:
-        print("Quantity must be at least 1.")
-        return False
-
-    cart[item_id] = cart.get(item_id, 0) + qty
-    print(f"Added {qty}x [{item_id}] {menu[item_id]['name']} to your cart.")
-    return True
-
-
-def add_item_interactive(menu, cart):
-    """
-    Checks item availability immediately after selection (before asking for quantity).
-    Loops until an item is added or the user chooses to skip ('S' / 'SKIP').
-    """
-    while True:
-        raw_choice = input("Enter Item ID to add (or 'S' to skip): ").strip()
-        if raw_choice.upper() in ("S", "SKIP"):
-            print("Skipping item selection.")
-            return
-
-        item_id = raw_choice.upper()
-        if item_id not in menu:
-            print(f"Error: Item ID '{item_id}' does not exist. Try another ID or 'S' to skip.")
-            continue
-
-        if not menu[item_id]["in_stock"]:
-            print(f"Sorry, '{menu[item_id]['name']}' [{item_id}] is out of stock. Choose another item or 'S' to skip.")
-            continue
-
-        qty = prompt_int("Enter quantity: ")
-        if add_to_cart(menu, cart, item_id, qty):
-            return
-
-
-def format_missing_cart_message(menu, item_id):
-    """Build a clear message when an item ID is not in the cart, including item name if known."""
-    if item_id in menu:
-        return f"Item ID '{item_id}' ({menu[item_id]['name']}) is not in your cart."
-    return f"Item ID '{item_id}' is not in your cart."
-
-
-def update_cart_quantity(menu, cart, item_id, new_qty):
-    """
-    Updates an item's quantity in the cart using an if-check.
-    Uses 'del' to remove the item if new_qty <= 0 or if it went out of stock.
-    """
-    item_id = str(item_id).strip().upper()
-
-    if item_id not in cart:
-        print(format_missing_cart_message(menu, item_id))
-        return False
-
-    if item_id not in menu or not menu[item_id]["in_stock"]:
-        removed_name = menu[item_id]["name"] if item_id in menu else item_id
-        print(f"'{removed_name}' [{item_id}] is now out of stock and was removed.")
-        del cart[item_id]
-        return False
-
-    if new_qty <= 0:
-        removed_name = menu[item_id]["name"]
-        del cart[item_id]
-        print(f"Removed '{removed_name}' [{item_id}] from your cart.")
-    else:
-        cart[item_id] = new_qty
-        print(f"Updated '{menu[item_id]['name']}' [{item_id}] quantity to {new_qty}.")
-
-    return True
-
-
-def subtract_from_cart(menu, cart, item_id, qty_to_subtract=1):
-    """
-    Subtracts a quantity from an item in the cart, removing the item
-    completely via 'del' if the remaining quantity reaches 0 or below.
-    """
-    item_id = str(item_id).strip().upper()
-
-    if item_id not in cart:
-        print(format_missing_cart_message(menu, item_id))
-        return False
-
-    if qty_to_subtract <= 0:
-        print("Quantity to subtract must be at least 1.")
-        return False
-
-    remaining = cart[item_id] - qty_to_subtract
-    if remaining <= 0:
-        removed_name = menu[item_id]["name"]
-        del cart[item_id]
-        print(f"Removed '{removed_name}' [{item_id}] from your cart.")
-    else:
-        cart[item_id] = remaining
-        print(f"Subtracted {qty_to_subtract}x '{menu[item_id]['name']}' [{item_id}]. Remaining: {remaining}")
-
-    return True
-
-
-def calculate_subtotal(menu, cart):
-    """
-    Iterates over cart.items() to get item_id and qty,
-    cross-referencing menu[item_id]['price'].
-    """
-    subtotal = 0.0
-    for item_id, qty in cart.items():
-        price = menu[item_id]["price"]
-        subtotal += price * qty
-    return subtotal
-
-
-def display_cart_and_subtotal(menu, cart, tax_rate=0.08):
-    """Outputs the itemized cart, subtotal, tax, and final total including item IDs."""
-    print("\n" + "=" * 58)
-    print("                    YOUR CART & RECEIPT")
-    print("=" * 58)
-
-    if not cart:
-        print("Your cart is empty.")
-        print("=" * 58 + "\n")
-        return 0.0
-
-    for item_id, qty in cart.items():
-        name = menu[item_id]["name"]
-        price = menu[item_id]["price"]
-        line_cost = price * qty
-        print(f"  {qty}x [{item_id}] {name:<23} (${price:.2f} ea)  ${line_cost:>6.2f}")
-
-    subtotal = calculate_subtotal(menu, cart)
-    tax = subtotal * tax_rate
-    total = subtotal + tax
-
-    print("-" * 58)
-    print(f"  {'Subtotal:':<45} ${subtotal:>6.2f}")
-    print(f"  {'Tax (8%):':<45} ${tax:>6.2f}")
-    print(f"  {'Total:':<45} ${total:>6.2f}")
-    print("=" * 58 + "\n")
-    return total
-
-
-# =====================================================================
-# 2. CREATIVE FEATURE: POPULAR MEAL ADDITION PROMPT
-# =====================================================================
-def offer_popular_addition(menu, cart):
-    """
-    Runs right before outputting the final cart/subtotal.
-    Checks the categories currently in the cart and suggests a popular
-    in-stock addition.
-    """
-    if not cart:
-        return
-
-    categories_in_cart = {menu[item_id]["category"] for item_id in cart}
-
-    if ("Entree" in categories_in_cart or "Specials" in categories_in_cart) and "Drinks" not in categories_in_cart:
-        target_category = "Drinks"
-        message = "Would you like to add a popular drink to go with your meal?"
-    elif "Entree" in categories_in_cart and "Sides" not in categories_in_cart:
-        target_category = "Sides"
-        message = "Would you like to add a popular side to complete your meal?"
-    elif "Desserts" not in categories_in_cart:
-        target_category = "Desserts"
-        message = "Would you like to add a popular dessert before checking out?"
-    else:
-        return
-
-    suggestions = {
-        item_id: info
-        for item_id, info in menu.items()
-        if info["category"] == target_category and info["in_stock"]
-    }
-
-    if not suggestions:
-        return
-
-    print("\n" + "-" * 54)
-    print(f"POPULAR ADDITION: {message}")
-    print("-" * 54)
-    for item_id, info in suggestions.items():
-        print(f"  [{item_id}] {info['name']:<25} - ${info['price']:.2f}")
-
-    while True:
-        choice = input("\nEnter Item ID to add (or 'S' / Enter to skip): ").strip().upper()
-        if choice in ("", "S", "SKIP"):
-            print("Skipping addition...")
-            return
-        if choice in suggestions:
-            add_to_cart(menu, cart, choice, qty=1)
-            return
-        print(f"'{choice}' is not an available option here. Try another Item ID or 'S' to skip.")
-
-
-# =====================================================================
-# INPUT HELPERS & MAIN ORDERING LOOP
+# INPUT HELPERS
 # =====================================================================
 def prompt_int(prompt_text):
     """Safely read an integer from user input."""
@@ -497,8 +290,216 @@ def prompt_int(prompt_text):
             print("Please enter a valid whole number.")
 
 
+# =====================================================================
+# ORDER CART CLASS (CART MANAGEMENT + POPULAR MEAL ADDITION)
+# =====================================================================
+class OrderCart:
+    """Manages a customer's shopping cart, totals, and popular add-on suggestions."""
+
+    def __init__(self, menu_data, tax_rate=0.08):
+        self.menu = menu_data
+        self.items = {}
+        self.tax_rate = tax_rate
+
+    def add_item(self, item_id, qty=1):
+        """
+        Validates that item_id exists in menu and is in_stock.
+        Updates the cart dictionary using .get().
+        """
+        item_id = str(item_id).strip().upper()
+
+        if item_id not in self.menu:
+            print(f"Error: Item ID '{item_id}' does not exist.")
+            return False
+
+        if not self.menu[item_id]["in_stock"]:
+            print(f"Sorry, '{self.menu[item_id]['name']}' [{item_id}] is out of stock.")
+            return False
+
+        if qty <= 0:
+            print("Quantity must be at least 1.")
+            return False
+
+        self.items[item_id] = self.items.get(item_id, 0) + qty
+        print(f"Added {qty}x [{item_id}] {self.menu[item_id]['name']} to your cart.")
+        return True
+
+    def add_item_interactive(self):
+        """
+        Checks item availability immediately after selection (before asking for quantity).
+        Loops until an item is added or the user chooses to skip ('S' / 'SKIP').
+        """
+        while True:
+            raw_choice = input("Enter Item ID to add (or 'S' to skip): ").strip()
+            if raw_choice.upper() in ("S", "SKIP"):
+                print("Skipping item selection.")
+                return
+
+            item_id = raw_choice.upper()
+            if item_id not in self.menu:
+                print(f"Error: Item ID '{item_id}' does not exist. Try another ID or 'S' to skip.")
+                continue
+
+            if not self.menu[item_id]["in_stock"]:
+                print(f"Sorry, '{self.menu[item_id]['name']}' [{item_id}] is out of stock. Choose another item or 'S' to skip.")
+                continue
+
+            qty = prompt_int("Enter quantity: ")
+            if self.add_item(item_id, qty):
+                return
+
+    def format_missing_item_message(self, item_id):
+        """Build a clear message when an item ID is not in the cart, including item name if known."""
+        if item_id in self.menu:
+            return f"Item ID '{item_id}' ({self.menu[item_id]['name']}) is not in your cart."
+        return f"Item ID '{item_id}' is not in your cart."
+
+    def update_quantity(self, item_id, new_qty):
+        """
+        Updates an item's quantity in the cart using an if-check.
+        Uses 'del' to remove the item if new_qty <= 0 or if it went out of stock.
+        """
+        item_id = str(item_id).strip().upper()
+
+        if item_id not in self.items:
+            print(self.format_missing_item_message(item_id))
+            return False
+
+        if item_id not in self.menu or not self.menu[item_id]["in_stock"]:
+            removed_name = self.menu[item_id]["name"] if item_id in self.menu else item_id
+            print(f"'{removed_name}' [{item_id}] is now out of stock and was removed.")
+            del self.items[item_id]
+            return False
+
+        if new_qty <= 0:
+            removed_name = self.menu[item_id]["name"]
+            del self.items[item_id]
+            print(f"Removed '{removed_name}' [{item_id}] from your cart.")
+        else:
+            self.items[item_id] = new_qty
+            print(f"Updated '{self.menu[item_id]['name']}' [{item_id}] quantity to {new_qty}.")
+
+        return True
+
+    def subtract_item(self, item_id, qty_to_subtract=1):
+        """
+        Subtracts a quantity from an item in the cart, removing the item
+        completely via 'del' if the remaining quantity reaches 0 or below.
+        """
+        item_id = str(item_id).strip().upper()
+
+        if item_id not in self.items:
+            print(self.format_missing_item_message(item_id))
+            return False
+
+        if qty_to_subtract <= 0:
+            print("Quantity to subtract must be at least 1.")
+            return False
+
+        remaining = self.items[item_id] - qty_to_subtract
+        if remaining <= 0:
+            removed_name = self.menu[item_id]["name"]
+            del self.items[item_id]
+            print(f"Removed '{removed_name}' [{item_id}] from your cart.")
+        else:
+            self.items[item_id] = remaining
+            print(f"Subtracted {qty_to_subtract}x '{self.menu[item_id]['name']}' [{item_id}]. Remaining: {remaining}")
+
+        return True
+
+    def calculate_subtotal(self):
+        """
+        Iterates over self.items.items() to get item_id and qty,
+        cross-referencing self.menu[item_id]['price'].
+        """
+        subtotal = 0.0
+        for item_id, qty in self.items.items():
+            price = self.menu[item_id]["price"]
+            subtotal += price * qty
+        return subtotal
+
+    def offer_popular_addition(self):
+        """
+        Creative feature: Runs right before outputting the final cart/subtotal.
+        Checks the categories currently in the cart and suggests a popular
+        in-stock addition.
+        """
+        if not self.items:
+            return
+
+        categories_in_cart = {self.menu[item_id]["category"] for item_id in self.items}
+
+        if ("Entree" in categories_in_cart or "Specials" in categories_in_cart) and "Drinks" not in categories_in_cart:
+            target_category = "Drinks"
+            message = "Would you like to add a popular drink to go with your meal?"
+        elif "Entree" in categories_in_cart and "Sides" not in categories_in_cart:
+            target_category = "Sides"
+            message = "Would you like to add a popular side to complete your meal?"
+        elif "Desserts" not in categories_in_cart:
+            target_category = "Desserts"
+            message = "Would you like to add a popular dessert before checking out?"
+        else:
+            return
+
+        suggestions = {
+            item_id: info
+            for item_id, info in self.menu.items()
+            if info["category"] == target_category and info["in_stock"]
+        }
+
+        if not suggestions:
+            return
+
+        print("\n" + "-" * 54)
+        print(f"POPULAR ADDITION: {message}")
+        print("-" * 54)
+        for item_id, info in suggestions.items():
+            print(f"  [{item_id}] {info['name']:<25} - ${info['price']:.2f}")
+
+        while True:
+            choice = input("\nEnter Item ID to add (or 'S' / Enter to skip): ").strip().upper()
+            if choice in ("", "S", "SKIP"):
+                print("Skipping addition...")
+                return
+            if choice in suggestions:
+                self.add_item(choice, qty=1)
+                return
+            print(f"'{choice}' is not an available option here. Try another Item ID or 'S' to skip.")
+
+    def display_cart_and_subtotal(self):
+        """Outputs the itemized cart, subtotal, tax, and final total including item IDs."""
+        print("\n" + "=" * 58)
+        print("                    YOUR CART & RECEIPT")
+        print("=" * 58)
+
+        if not self.items:
+            print("Your cart is empty.")
+            print("=" * 58 + "\n")
+            return 0.0
+
+        for item_id, qty in self.items.items():
+            name = self.menu[item_id]["name"]
+            price = self.menu[item_id]["price"]
+            line_cost = price * qty
+            print(f"  {qty}x [{item_id}] {name:<23} (${price:.2f} ea)  ${line_cost:>6.2f}")
+
+        subtotal = self.calculate_subtotal()
+        tax = subtotal * self.tax_rate
+        total = subtotal + tax
+
+        print("-" * 58)
+        print(f"  {'Subtotal:':<45} ${subtotal:>6.2f}")
+        print(f"  {'Tax (8%):':<45} ${tax:>6.2f}")
+        print(f"  {'Total:':<45} ${total:>6.2f}")
+        print("=" * 58 + "\n")
+        return total
+
+
+# =====================================================================
+# MAIN ORDERING LOOP
+# =====================================================================
 def main():
-    cart = {}
+    order = OrderCart(menu, tax_rate=0.08)
 
     while True:
         print("\n=== RESTAURANT ORDERING SYSTEM ===")
@@ -518,18 +519,18 @@ def main():
             cat = input("Enter category abbreviation ((A)ppetizers, (E)ntree, (S)ides, (D)rinks, (SP)ecials, (DE)sserts): ").strip()
             display_menu(menu, category_filter=cat, show_abbreviations=True)
         elif choice == "3":
-            add_item_interactive(menu, cart)
+            order.add_item_interactive()
         elif choice == "4":
             item_id = input("Enter Item ID to update: ").strip()
             new_qty = prompt_int("Enter new quantity (0 to remove): ")
-            update_cart_quantity(menu, cart, item_id, new_qty)
+            order.update_quantity(item_id, new_qty)
         elif choice == "5":
             item_id = input("Enter Item ID to subtract from: ").strip()
             qty_sub = prompt_int("Enter quantity to subtract: ")
-            subtract_from_cart(menu, cart, item_id, qty_sub)
+            order.subtract_item(item_id, qty_sub)
         elif choice == "6":
-            offer_popular_addition(menu, cart)
-            display_cart_and_subtotal(menu, cart)
+            order.offer_popular_addition()
+            order.display_cart_and_subtotal()
         elif choice == "7":
             print("Thank you for visiting! Goodbye.")
             break
